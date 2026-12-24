@@ -1,0 +1,23 @@
+name: Bot
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"
+  issues:
+    types: [opened]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+concurrency: bot
+jobs:
+  bot:
+    if: github.event_name != 'issues' || github.event.issue.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: node bot.js
+        env:
+          GH_TOKEN: ${{ github.token }}
